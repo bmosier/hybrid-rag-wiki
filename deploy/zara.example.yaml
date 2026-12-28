@@ -1,0 +1,81 @@
+# Hybrid RAG Wiki deployment shape. Secrets are referenced by env var name only (see deploy/.env.example).
+
+site:
+  title: Infrastructure Knowledge Base
+  base_url: https://wiki.example.internal
+
+database:
+  dsn_env: ZARA_DATABASE_URL
+  pool_max: 4
+
+sources:
+  - id: infra-docs
+    uri: https://git.example.internal/org/infra-docs.git
+    ref: main
+    token_env: ZARA_GIT_TOKEN
+    web_url: https://git.example.internal/org/infra-docs
+    include: ["**/*.md", "**/*.tsv"]
+    exclude: [".claude/**", "**/node_modules/**"]
+    catalogue: CLAUDE.md
+    registry: docs/registry.tsv
+    meta:
+      - docs/wiki-search-plan.md
+
+models:
+  spaces:
+    - id: bge-small-en-v1.5
+      provider: fastembed            # in-process ONNX, baked into the container image
+      model: BAAI/bge-small-en-v1.5  # MIT, 384d
+      dims: 384
+      query_prefix: "Represent this sentence for searching relevant passages: "
+      doc_prefix: ""
+      batch: 64
+      options: { threads: 3 }
+    # Optional HTTP OpenAI-compatible embedding server:
+    # - id: nomic-embed-text-v1.5
+    #   provider: openai
+    #   base_url: http://llm:8081/v1
+    #   model: nomic-embed-text-v1.5
+    #   dims: 768
+    #   query_prefix: "search_query: "
+    #   doc_prefix: "search_document: "
+  default_space: bge-small-en-v1.5
+
+  rerank:
+    provider: none
+    # provider: fastembed
+    # model: Xenova/ms-marco-MiniLM-L-6-v2   # Apache-2.0, 80 MB
+
+  chat:
+    provider: none                   # extractive grounded answers until a chat model is bound
+    # provider: openai
+    # base_url: http://llm:8081/v1
+    # model: qwen3-4b-instruct
+    # context_tokens: 8192
+    # max_output_tokens: 400
+    # temperature: 0.1
+
+search:
+  profiles:
+    default:
+      lexical: 1.0
+      dense: 1.0
+      literal: 1.5
+      entities: 0.5
+      k: 60
+      dense_floor: 0.62
+      ctx_sources: 6
+      ctx_tokens: 1500
+
+nats:
+  url_env: ZARA_NATS_URL
+  user_env: ZARA_NATS_USER
+  password_env: ZARA_NATS_PASSWORD
+  stream: ZARA_EVENTS
+  subject_prefix: zara
+  lab_prefix: lab.wiki
+  lab_git_subject: "lab.git.*.*.push"
+
+api:
+  ask_rate_per_min: 6
+  max_query_chars: 500

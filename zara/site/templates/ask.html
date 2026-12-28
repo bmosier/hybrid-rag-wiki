@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Ask · {{ site_title }}{% endblock %}
+{% block bodyclass %}ask-page{% endblock %}
+{% block content %}
+<form class="big-search" id="ask-form">
+  <input name="q" id="ask-q" type="search" placeholder="Ask a question about the lab" aria-label="question" autocomplete="off">
+  <button type="submit">Ask</button>
+</form>
+<p class="desc">Answers come only from the lab's own documents, and every line cites one. Addresses, ports, paths and numbers are checked against the cited sources before an answer is shown as grounded. The extractive answer below appears at once; a generated one streams in under it when a model is plugged in.</p>
+<section id="answer" hidden>
+  <div id="answer-card"></div>
+  <h3>From the documents</h3>
+  <div id="extractive" class="answer extractive"></div>
+  <h3 id="gen-h" hidden>Answer <span id="gen-status" class="badge"></span></h3>
+  <div id="generated" class="answer generated" hidden></div>
+  <div id="unsupported" class="unsupported" hidden></div>
+  <h3>Sources</h3>
+  <ol id="sources" class="sources"></ol>
+  <p class="feedback" id="feedback" hidden>Was this useful? <button data-v="1">👍</button> <button data-v="-1">👎</button></p>
+</section>
+{% endblock %}

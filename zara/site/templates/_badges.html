@@ -1,0 +1,4 @@
+{% macro badges(subject, doc_state, why=None) %}
+{% if subject and subject != 'live' %}<span class="badge s-{{ subject }}">{{ state_label.get(subject, subject) }}</span>{% endif %}
+{% if doc_state and doc_state != 'current' %}<span class="badge d-{{ doc_state }}" {% if why %}title="{{ why }}"{% endif %}>{{ doc_state }}</span>{% endif %}
+{% endmacro %}

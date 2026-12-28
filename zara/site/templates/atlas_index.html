@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Atlas · {{ site_title }}{% endblock %}
+{% block content %}
+<h1>Atlas</h1>
+<p class="desc">Generated pages: one per entity the registry defines, and one for anything else named in three or more documents. They are navigation, not evidence — every fact on them links to the row or passage it came from.</p>
+<ul class="chips big">{% for k, ents in kinds %}<li><a class="chip k-{{ k }}" href="/atlas/{{ k }}/">{{ k }} · {{ ents | length }}</a></li>{% endfor %}</ul>
+<h2>Most connected</h2>
+<ul class="chips">{% for e in top %}<li><a class="chip k-{{ e.kind }}" href="{{ e | atlas }}">{{ e.name }}</a></li>{% endfor %}</ul>
+{% endblock %}

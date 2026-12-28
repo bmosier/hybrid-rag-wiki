@@ -1,0 +1,14 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+/build/
+/dist/
+*.egg-info/
+# Credentials are never committed -- only .example templates.
+.env
+deploy/.env
+zara.yaml
+/var/
+/site-out/
+.fastembed_cache/

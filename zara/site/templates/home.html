@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% from "_badges.html" import badges %}
+{% block bodyclass %}home{% endblock %}
+{% block content %}
+<section class="hero">
+  <h1>{{ site_title }}</h1>
+  <form class="big-search" action="/search/" method="get">
+    <input name="q" type="search" placeholder="Where does Postgres live? What is at 192.0.2.30? KV_LAB_KV…" autofocus aria-label="search">
+    <button type="submit">Search</button>
+  </form>
+  <p class="stats">{{ n_docs }} documents · {{ (stats.get('n_chunks') or 0) | int }} passages · {{ n_atlas }} Atlas pages · embeddings: <code>{{ space or 'none' }}</code> · <a href="/ask/">ask a question</a> · <a href="/graph/">explore the graph</a></p>
+</section>
+<section class="grid">
+  <div>
+    <h2>Recently changed</h2>
+    <ul class="list">
+    {% for d in recent %}<li><a href="{{ doc_url(d.source_id, d.path) }}">{{ d.title }}</a> {{ badges(d.subject_state, d.doc_state) }}<br><small>{{ d.path }}{% if d.last_commit_at %} · {{ d.last_commit_at.strftime('%Y-%m-%d') }}{% endif %}</small></li>{% endfor %}
+    </ul>
+  </div>
+  <div>
+    <h2>Atlas</h2>
+    <p>Generated from the registry and the documents: one page per guest, route, database and everything else the lab names often enough.</p>
+    <ul class="chips">{% for k, n in kinds %}<li><a class="chip k-{{ k }}" href="/atlas/{{ k }}/">{{ k }} · {{ n }}</a></li>{% endfor %}</ul>
+  </div>
+</section>
+{% if catalogue %}
+<section>
+  <h2>The catalogue</h2>
+  <p class="desc">What each document is for, from the source's own catalogue.</p>
+  <ul class="catalogue">
+  {% for d in catalogue %}<li><a href="{{ doc_url(d.source_id, d.path) }}">{{ d.title }}</a> {{ badges(d.subject_state, d.doc_state) }}<br><small>{{ d.description }}</small></li>{% endfor %}
+  </ul>
+</section>
+{% endif %}
+{% endblock %}

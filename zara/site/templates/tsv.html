@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% from "_badges.html" import badges %}
+{% block title %}{{ doc.title }} · {{ site_title }}{% endblock %}
+{% block content %}
+<nav class="crumbs"><a href="/">home</a> / <span>{{ doc.path }}</span></nav>
+<h1>{{ doc.title }}</h1>
+<div class="doc-head">{{ badges(doc.subject_state, doc.doc_state, doc.state_why) }}</div>
+<p class="docmeta"><code>{{ doc.path }}</code> — each row below is indexed on its own; the notes are the file's dated changelog.
+{% if gitea %} <a href="{{ gitea }}">Source</a>.{% endif %}</p>
+{% for t in tables %}
+<section class="tsv">
+  <h2 id="{{ t.anchor }}"><a class="anchor" href="#{{ t.anchor }}">#</a>{{ t.title }}</h2>
+  {% if t.description %}<p class="desc">{{ t.description }}</p>{% endif %}
+  <input class="filter" type="search" placeholder="filter {{ t.title }}…" data-table="tbl-{{ t.anchor }}" aria-label="filter table">
+  <div class="table-wrap"><table class="sortable" id="tbl-{{ t.anchor }}">
+    <thead><tr>{% for h in t.header %}<th>{{ h }}</th>{% endfor %}</tr></thead>
+    <tbody>
+    {% for r in t.rows %}
+      <tr id="{{ r.anchor }}" class="{% if r.state in ('retired','never-built','resolved') %}row-history{% endif %}">
+      {% for h in t.header %}
+        <td>{% if loop.first %}<a class="anchor" href="#{{ r.anchor }}">#</a>{% if r.atlas %}<a href="{{ r.atlas }}">{{ r.fields[h] }}</a>{% else %}{{ r.fields[h] }}{% endif %}
+          {% if r.state and r.state != 'live' %}<span class="badge s-{{ r.state }}">{{ state_label.get(r.state, r.state) }}</span>{% endif %}
+        {% else %}{{ r.fields[h] }}{% endif %}</td>
+      {% endfor %}
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  {% for n in t.notes %}<pre class="note">{{ n }}</pre>{% endfor %}
+</section>
+{% endfor %}
+{% if notes %}
+<section class="notes">
+  <h2 id="notes"><a class="anchor" href="#notes">#</a>Notes</h2>
+  {% for n in notes %}<pre class="note">{{ n.text }}</pre>{% endfor %}
+</section>
+{% endif %}
+{% endblock %}
+{% block rail %}
+<aside class="rail">
+  {% if toc %}<section><h4>Sections</h4><ul class="toc">{% for level, title, anchor in toc %}<li><a href="#{{ anchor }}">{{ title }}</a></li>{% endfor %}<li><a href="#notes">Notes</a></li></ul></section>{% endif %}
+</aside>
+{% endblock %}

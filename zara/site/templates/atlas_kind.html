@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}{{ kind }} · Atlas · {{ site_title }}{% endblock %}
+{% block content %}
+<nav class="crumbs"><a href="/atlas/">atlas</a> / <span>{{ kind }}</span></nav>
+<h1>{{ kind }}</h1>
+<input class="filter" type="search" placeholder="filter…" data-table="tbl-kind" aria-label="filter">
+<div class="table-wrap"><table class="sortable" id="tbl-kind">
+<thead><tr><th>key</th><th>name</th><th>state</th><th>docs</th></tr></thead>
+<tbody>
+{% for e in entities %}
+<tr class="{% if e.state in ('retired','never-built','resolved') %}row-history{% endif %}"><td><a href="{{ e | atlas }}">{{ e.key }}</a></td><td>{{ e.name }}</td>
+<td>{% if e.state and e.state != 'live' %}<span class="badge s-{{ e.state }}">{{ state_label.get(e.state, e.state) }}</span>{% endif %}</td><td>{{ e.mention_docs }}</td></tr>
+{% endfor %}
+</tbody></table></div>
+{% endblock %}

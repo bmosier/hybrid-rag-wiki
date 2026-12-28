@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}{{ e.name }} · Atlas · {{ site_title }}{% endblock %}
+{% block content %}
+<nav class="crumbs"><a href="/atlas/">atlas</a> / <a href="/atlas/{{ e.kind }}/">{{ e.kind }}</a> / <span>{{ e.key }}</span></nav>
+<h1>{{ e.name }} {% if e.state and e.state != 'live' %}<span class="badge s-{{ e.state }}">{{ state_label.get(e.state, e.state) }}</span>{% endif %}</h1>
+<p class="generated">Generated page · {{ e.kind }} <code>{{ e.key }}</code>{% if defining %} · defined in <a href="{{ defining.url }}">{{ defining.path }}</a>{% endif %}{% if service %} · part of <a href="{{ service | atlas }}">{{ service.name }}</a>{% endif %}</p>
+{% if facts %}
+<div class="table-wrap"><table class="facts">{% for k, v in facts.items() %}<tr><th>{{ k }}</th><td>{{ v }}</td></tr>{% endfor %}</table></div>
+{% endif %}
+{% if members %}
+<h2>Members</h2>
+<ul class="cards">{% for m in members %}<li><a href="{{ m | atlas }}"><strong>{{ m.name }}</strong></a> <small>{{ m.kind }} {{ m.key }}</small>{% if m.state and m.state != 'live' %} <span class="badge s-{{ m.state }}">{{ state_label.get(m.state, m.state) }}</span>{% endif %}</li>{% endfor %}</ul>
+{% endif %}
+{% if timeline %}
+<h2>Timeline</h2>
+<ol class="timeline">{% for t in timeline %}<li><time>{{ t.date }}</time> <a href="{{ t.url }}">{{ t.text }}</a> <small>— {{ t.where }}</small></li>{% endfor %}</ol>
+{% endif %}
+{% if mentioned_in %}
+<h2>Mentioned in</h2>
+{% for d in mentioned_in %}
+<div class="mention"><a href="{{ d.url }}"><strong>{{ d.title }}</strong></a> <small>{{ d.path }}</small>
+<ul>{% for s in d.sections %}<li><a href="{{ s.url }}">{{ s.heading }}</a><div class="excerpt">{{ s.excerpt }}</div></li>{% endfor %}</ul></div>
+{% endfor %}
+{% endif %}
+{% endblock %}
+{% block rail %}
+<aside class="rail">
+{% if related %}<section><h4>Related</h4><ul class="related">
+{% for r in related %}<li><span class="rel">{{ r.rel }}{% if r.direction == 'in' %} ←{% else %} →{% endif %}</span> {% if r.url %}<a href="{{ r.url }}">{{ r.entity.name }}</a>{% else %}{{ r.entity.name }}{% endif %}</li>{% endfor %}
+</ul></section>{% endif %}
+<section><h4>Explore</h4><a href="/graph/#{{ e.id }}">Open in the graph</a></section>
+</aside>
+{% endblock %}

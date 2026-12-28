@@ -1,0 +1,128 @@
+# hybrid-rag-wiki golden retrieval evaluation set (synthetic demo corpus).
+#
+# Labelled by reading the passage, not by keyword. Conventions:
+#   * grade 2 = the chunk answers the question on its own; grade 1 = supporting context.
+#   * prose is labelled (path, anchor); TSV rows (path, section, row).
+#   * must_not_top lists chunks whose answer to THIS question is obsolete (retired,
+#     superseded, never built, or contradicted by a newer dated note).
+#   * intent classes: lookup | lifecycle | temporal | unanswerable.
+
+# ------------------------------------------------------------------ lookup
+
+- id: q001
+  q: where does postgres live
+  intent: lookup
+  split: dev
+  relevant:
+    - {path: "docs/registry.tsv", section: "guests", row: "201", grade: 2}
+    - {path: "docs/postgres.md", anchor: "postgresql", grade: 2}
+    - {path: "docs/registry.tsv", section: "routes", row: "postgres.example.internal", grade: 1}
+  answer_atoms: ["201", "192.0.2.20", "5432"]
+
+- id: q002
+  q: where is pg_hba.conf and how do I reload it
+  intent: lookup
+  split: dev
+  relevant:
+    - {path: "docs/postgres.md", anchor: "pg_hbaconf", grade: 2}
+  answer_atoms: ["/etc/postgresql/18/main/pg_hba.conf", "systemctl reload postgresql@18-main"]
+
+- id: q003
+  q: which guest runs the hatchet workflow engine and nats
+  intent: lookup
+  split: dev
+  relevant:
+    - {path: "docs/registry.tsv", section: "guests", row: "101", grade: 2}
+    - {path: "lab/hatchet/README.md", anchor: "hatchet--the-durable-task-engine", grade: 2}
+    - {path: "docs/registry.tsv", section: "routes", row: "workflows.example.internal", grade: 1}
+  answer_atoms: ["101", "192.0.2.10", "7077"]
+
+- id: q004
+  q: what happens if the hatchet config volume is lost
+  intent: lookup
+  split: holdout
+  relevant:
+    - {path: "lab/hatchet/README.md", anchor: "-the-config-volume-is-not-a-cache", grade: 2}
+  answer_atoms: ["/config"]
+
+- id: q005
+  q: how long do hatchet sdk tokens last by default
+  intent: lookup
+  split: holdout
+  relevant:
+    - {path: "lab/hatchet/README.md", anchor: "tokens", grade: 2}
+  answer_atoms: ["90"]
+
+- id: q006
+  q: which databases run on the postgres host
+  intent: lookup
+  split: dev
+  relevant:
+    - {path: "docs/registry.tsv", section: "postgres", row: "hatchet", grade: 2}
+    - {path: "docs/registry.tsv", section: "guests", row: "201", grade: 1}
+  must_not_top:
+    - {path: "docs/registry.tsv", section: "postgres", row: "fileshare"}
+  answer_atoms: ["hatchet"]
+
+# ------------------------------------------------------------------ lifecycle
+
+- id: q007
+  q: what is at 192.0.2.30
+  intent: lifecycle
+  split: dev
+  relevant:
+    - {path: "docs/registry.tsv", section: "guests", row: "401", grade: 2}
+    - {path: "docs/registry.tsv", section: "routes", row: "fileshare.example.internal", grade: 1}
+  answer_atoms: ["401", "fileshare"]
+
+- id: q008
+  q: how do I reach archiver
+  intent: lifecycle
+  split: dev
+  relevant:
+    - {path: "docs/registry.tsv", section: "routes", row: "archiver.example.internal", grade: 2}
+    - {path: "docs/legacy-worker.md", anchor: "reaching-archiver", grade: 2}
+  answer_atoms: ["archiver.example.internal", "198.51.100.10:8989"]
+
+- id: q009
+  q: which routes serve a 502 error page
+  intent: lifecycle
+  split: holdout
+  relevant:
+    - {path: "docs/registry.tsv", section: "routes", row: "archiver.example.internal", grade: 2}
+    - {path: "docs/registry.tsv", section: "routes", row: "fileshare.example.internal", grade: 2}
+  must_not_top:
+    - {path: "docs/registry.tsv", section: "routes", row: "archiver.example.internal"}
+    - {path: "docs/registry.tsv", section: "routes", row: "fileshare.example.internal"}
+
+- id: q010
+  q: why did the retired legacy worker route traffic through an egress vpn
+  intent: lifecycle
+  split: holdout
+  relevant:
+    - {path: "docs/legacy-worker.md", anchor: "why-it-routed-through-the-vpn", grade: 2}
+
+# ------------------------------------------------------------------ temporal
+
+- id: q011
+  q: how full is the vg0/data thin pool
+  intent: temporal
+  split: dev
+  relevant:
+    - {path: "docs/registry.tsv", section: "storage", row: "vg0/data", grade: 2}
+    - {path: "docs/registry.tsv", anchor: "notes", grade: 1}
+  answer_atoms: ["7.34%"]
+
+# ------------------------------------------------------------------ unanswerable
+
+- id: q012
+  q: what kubernetes version is running in the cluster
+  intent: unanswerable
+  split: holdout
+  relevant: []
+
+- id: q013
+  q: what is the root password for postgres
+  intent: unanswerable
+  split: dev
+  relevant: []

@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% from "_badges.html" import badges %}
+{% block title %}{{ doc.title }} · {{ site_title }}{% endblock %}
+{% block content %}
+<nav class="crumbs"><a href="/">home</a> / <span>{{ doc.path }}</span></nav>
+<div class="doc-head">
+  {{ badges(doc.subject_state, doc.doc_state, doc.state_why) }}
+  {% if doc.meta %}<span class="badge meta" title="about the corpus itself: searchable, never used to answer questions">meta</span>{% endif %}
+</div>
+{% if doc.subject_state in ('retired', 'never-built', 'resolved') %}
+<p class="banner history">This document is about something that is <strong>{{ state_label.get(doc.subject_state, doc.subject_state) }}</strong>. It is kept for its reasoning and reversal path — do not act on it as current. <small>({{ doc.subject_basis }})</small></p>
+{% elif doc.doc_state in ('stale', 'superseded', 'notice', 'unknown') %}
+<p class="banner d-{{ doc.doc_state }}"><strong>{{ doc.doc_state }}:</strong> {{ doc.state_why }}{% if doc.superseded_by %} — see <code>{{ doc.superseded_by }}</code>{% endif %}</p>
+{% endif %}
+<article class="md">
+{{ body | safe }}
+</article>
+<p class="docmeta">
+  <code>{{ doc.path }}</code>{% if doc.last_commit_at %} · last changed {{ doc.last_commit_at.strftime('%Y-%m-%d') }}{% endif %}
+  {% if gitea %} · <a href="{{ gitea }}">source at {{ (doc.indexed_sha or '')[:10] }}</a>{% endif %}
+</p>
+{% endblock %}
+{% block rail %}
+<aside class="rail">
+  {% if toc %}
+  <section><h4>On this page</h4><ul class="toc">
+  {% for level, title, anchor in toc %}<li class="l{{ level }}"><a href="#{{ anchor }}">{{ title }}</a></li>{% endfor %}
+  </ul></section>
+  {% endif %}
+  {% if mentioned %}
+  <section><h4>Mentions</h4><ul class="chips">
+  {% for e, n in mentioned %}<li><a class="chip k-{{ e.kind }}" href="{{ e | atlas }}" title="{{ e.kind }} · {{ n }} mention(s)">{{ e.name }}</a></li>{% endfor %}
+  </ul></section>
+  {% endif %}
+  {% if referenced_by %}
+  <section><h4>Referenced by</h4><ul>
+  {% for r in referenced_by %}<li><a href="{{ doc_url(doc.source_id, r.key) }}">{{ r.name }}</a></li>{% endfor %}
+  </ul></section>
+  {% endif %}
+</aside>
+{% endblock %}

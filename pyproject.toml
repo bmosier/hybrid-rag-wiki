@@ -1,0 +1,49 @@
+[project]
+name = "hybrid-rag-wiki"
+version = "0.1.0"
+description = "Self-hosted knowledge platform: wiki, hybrid AI search, knowledge graph and generated pages over git-hosted docs, on Hatchet and NATS."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.12"
+# Every dependency is pinned exactly in requirements.lock; this list is the
+# intent. Licences, because the house rule is to name them:
+dependencies = [
+  "asyncpg>=0.31",          # Apache-2.0 -- Postgres driver (psycopg 3 is LGPL)
+  "pgvector>=0.5",          # MIT        -- vector codecs for asyncpg
+  "numpy>=2.0",             # BSD-3
+  "networkx>=3.4",          # BSD-3      -- PageRank, communities
+  "markdown-it-py>=4.0",    # MIT        -- the one markdown parser
+  "mdit-py-plugins>=0.5",   # MIT        -- front matter, footnotes, tasklists
+  "pygments>=2.19",         # BSD-2      -- code highlighting in the wiki
+  "jinja2>=3.1",            # BSD-3      -- page templates
+  "pyyaml>=6.0",            # MIT
+  "httpx>=0.28",            # BSD-3      -- OpenAI-compatible model servers
+  "fastapi>=0.115",         # MIT
+  "uvicorn[standard]>=0.30",# BSD-3
+  "nats-py>=2.15",          # Apache-2.0
+  "hatchet-sdk==1.37.1",    # MIT        -- pinned to the lab's engine v0.98.9
+]
+
+[project.optional-dependencies]
+# In-process ONNX embeddings and cross-encoders. Optional so a deployment that
+# points every role at an HTTP model server does not carry onnxruntime.
+local = ["fastembed>=0.8"]   # Apache-2.0 (onnxruntime MIT)
+dev = ["pytest>=8", "pytest-asyncio>=0.24"]
+
+[project.scripts]
+zara = "zara.cli:main"
+
+[build-system]
+requires = ["setuptools>=70"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["zara*"]
+
+[tool.setuptools.package-data]
+zara = ["db/migrations/*.sql", "site/templates/*.html", "site/static/*", "site/static/vendor/*", "llm/prompts/*.txt"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+markers = ["db: needs a Postgres with pgvector (ZARA_TEST_DSN)"]

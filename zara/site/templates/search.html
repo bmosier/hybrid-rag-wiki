@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Search · {{ site_title }}{% endblock %}
+{% block bodyclass %}search-page{% endblock %}
+{% block content %}
+<form class="big-search" id="search-form" action="/search/" method="get">
+  <input name="q" id="q" type="search" placeholder="Search the lab" aria-label="search" autocomplete="off">
+  <button type="submit">Search</button>
+  <a class="ask-link" id="ask-link" href="/ask/">Ask instead →</a>
+</form>
+<div id="card"></div>
+<div id="results" aria-live="polite"></div>
+<details id="history-wrap" hidden><summary>History — retired, never-built and resolved material that also matched</summary><div id="history"></div></details>
+<p id="search-meta" class="desc"></p>
+{% endblock %}

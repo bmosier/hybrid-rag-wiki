@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Graph · {{ site_title }}{% endblock %}
+{% block bodyclass %}graph-page{% endblock %}
+{% block content %}
+<div class="graph-bar">
+  <input id="graph-find" type="search" placeholder="find a node…" aria-label="find a node">
+  <label><input type="checkbox" id="graph-co"> co-mentions</label>
+  <label><input type="checkbox" id="graph-docs" checked> documents</label>
+  <span id="graph-info" class="desc">Typed edges from the registry, links between documents, and services. Click a node to open it.</span>
+</div>
+<div id="graph" class="graph"></div>
+<script src="/_static/vendor/cytoscape.min.js"></script>
+<script src="/_static/graph.js"></script>
+{% endblock %}

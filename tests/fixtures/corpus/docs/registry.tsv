@@ -1,0 +1,28 @@
+# demo-corpus resource registry -- single source of truth for WHAT EXISTS AND WHERE.
+# Tab-separated. Lines starting with # are comments. "-" means not applicable/unknown.
+# (2026-08-13: vg0/data measured at 5.69% used.)
+# (2026-09-07: vg0/data re-measured at 7.34% used -- the figure above is stale.
+#  FOUND: LXC 201 had grown its database volume.)
+
+## SECTION guests -- every container and VM in the registry
+id	kind	state	name	addr	ports	res	role	doc
+101	lxc	run	functions	192.0.2.10	4222,8222,8080,7077	2c/4G/16G	NATS JetStream + Hatchet + worker/bridge/ingress	lab/hatchet/README.md
+201	lxc	run	postgresql	192.0.2.20	5432,80	4c/4G/118G	PostgreSQL 18 + Adminer	docs/postgres.md
+301	lxc	stop	legacy-worker	198.51.100.10	-	4c/8G/32G	RETIRED 2026-08-19. NEUTRALISED: onboot=0	docs/legacy-worker.md
+401	-	NEVER BUILT	fileshare	192.0.2.30	-	-	DESIGNED, WIRED, NEVER PROVISIONED	-
+
+## SECTION routes -- reverse proxy site blocks
+host	backend	note
+workflows.example.internal	192.0.2.10:8080	Hatchet dashboard
+postgres.example.internal	192.0.2.20:80	/ redirects to /adminer/
+archiver.example.internal	198.51.100.10:8989	RETIRED 2026-08-19 -- backend is a stopped, neutralised LXC. Serves 502
+fileshare.example.internal	192.0.2.30:80	ORPHANED -- serves 502
+
+## SECTION storage -- host volumes
+mount	device	size	note
+vg0/data	LVM thin pool	1.0T	7.34% used (2026-09-07); every guest disk
+
+## SECTION postgres -- databases on LXC 201
+db	owner	consumer
+hatchet	hatchet	functions LXC 101, from 192.0.2.10; ALSO the message broker
+fileshare	fileshare	ORPHANED, 7.7MB. pg_hba authorizes 192.0.2.30

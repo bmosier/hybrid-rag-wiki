@@ -1,0 +1,106 @@
+# Portable Docker Compose stack for Hybrid RAG Wiki.
+#
+#   api         FastAPI wiki, hybrid search, grounded ask, and REST/SSE API on :8080
+#   worker      Hatchet pool `zara-main`: ingest, site builds, staleness, evaluation
+#   worker-cpu  Hatchet pool `zara-cpu` (single slot): embedding batches & chat generation
+#   watch       Polls configured Git sources and tails NATS git push events
+#
+# Optional profiles:
+#   tools  `docker compose --profile tools run --rm migrate`
+#   llm    Self-hosted llama.cpp OpenAI-compatible inference server (MIT)
+#   test   Disposable PostgreSQL 18 + pgvector for local integration tests
+
+x-zara: &zara
+  image: ${ZARA_IMAGE:-zara:local}
+  env_file: .env
+  environment:
+    ZARA_CONFIG: /etc/zara/zara.yaml
+    HATCHET_CLIENT_TLS_STRATEGY: ${HATCHET_CLIENT_TLS_STRATEGY:-none}
+    ZARA_LOG_LEVEL: ${ZARA_LOG_LEVEL:-INFO}
+  volumes:
+    - zara-data:/var/lib/zara
+    - ./zara.yaml:/etc/zara/zara.yaml:ro
+  restart: unless-stopped
+  logging:
+    driver: json-file
+    options:
+      max-size: "10m"
+      max-file: "3"
+
+services:
+  api:
+    <<: *zara
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    command: ["zara", "serve"]
+    ports:
+      - "8080:8080"
+    environment:
+      ZARA_CONFIG: /etc/zara/zara.yaml
+      HATCHET_CLIENT_TLS_STRATEGY: ${HATCHET_CLIENT_TLS_STRATEGY:-none}
+      ZARA_LOG_LEVEL: ${ZARA_LOG_LEVEL:-INFO}
+      ZARA_TRUSTED_PROXIES: ${ZARA_TRUSTED_PROXIES:-127.0.0.1}
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8080/healthz/api"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+
+  worker:
+    <<: *zara
+    command: ["zara", "worker", "main"]
+    depends_on: [api]
+
+  worker-cpu:
+    <<: *zara
+    command: ["zara", "worker", "cpu"]
+    depends_on: [api]
+
+  watch:
+    <<: *zara
+    command: ["zara", "watch"]
+    depends_on: [worker]
+
+  migrate:
+    <<: *zara
+    profiles: ["tools"]
+    restart: "no"
+    command: ["zara", "db", "migrate"]
+
+  llm:
+    profiles: ["llm"]
+    image: ghcr.io/ggml-org/llama.cpp:server
+    command:
+      [
+        "-m",
+        "/models/${LLM_GGUF:-model.gguf}",
+        "--host",
+        "0.0.0.0",
+        "--port",
+        "8081",
+        "-c",
+        "${LLM_CTX:-8192}",
+        "-t",
+        "${LLM_THREADS:-3}",
+        "--parallel",
+        "1",
+        "--jinja",
+      ]
+    volumes:
+      - ./models:/models:ro
+    restart: unless-stopped
+
+  pg-test:
+    profiles: ["test"]
+    image: pgvector/pgvector:pg18
+    environment:
+      POSTGRES_PASSWORD: ${PG_TEST_PASSWORD:-zara-test-only}
+      POSTGRES_DB: zara_test
+    ports:
+      - "127.0.0.1:55432:5432"
+    tmpfs: ["/var/lib/postgresql"]
+
+volumes:
+  zara-data:

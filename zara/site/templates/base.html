@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}{{ site_title }}{% endblock %}</title>
+<link rel="stylesheet" href="/_static/site.css">
+<link rel="icon" href="/_static/favicon.svg" type="image/svg+xml">
+<script src="/_static/app.js" defer></script>
+</head>
+<body class="{% block bodyclass %}{% endblock %}">
+<header class="top">
+  <button class="menu" id="menu-toggle" aria-label="menu" aria-expanded="false">☰</button>
+  <a class="brand" href="/">{{ site_title }}</a>
+  <form class="search" action="/search/" method="get" role="search">
+    <input name="q" type="search" placeholder="Search the lab — try an IP, a guest, a question" autocomplete="off" aria-label="search">
+  </form>
+  <nav class="links">
+    <a href="/ask/">Ask</a><a href="/atlas/">Atlas</a><a href="/graph/">Graph</a>
+  </nav>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    {% for g in nav %}
+    <details {% if g.group in ('top level', 'docs') %}open{% endif %}>
+      <summary>{{ g.group }}</summary>
+      <ul>
+      {% for i in g["items"] %}
+        <li><a href="{{ i.url }}" title="{{ i.path }}">{{ i.title }}</a>{% if i.state != 'live' %} <span class="badge s-{{ i.state }}">{{ state_label.get(i.state, i.state) }}</span>{% endif %}</li>
+      {% endfor %}
+      </ul>
+    </details>
+    {% endfor %}
+  </aside>
+  <main class="content">
+    {% block content %}{% endblock %}
+  </main>
+  {% block rail %}{% endblock %}
+</div>
+<footer class="foot">
+  Built {{ built_at }} from {% for s in sources %}<code>{{ s.id }}</code>@<code>{{ (s.watermark_sha or '')[:10] }}</code>{% if not loop.last %}, {% endif %}{% endfor %}.
+  Retired and superseded material is kept on purpose and badged. Nothing here is edited in a browser — edits are commits.
+</footer>
+</body>
+</html>
